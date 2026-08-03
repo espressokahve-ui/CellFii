@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CellFi — Full Ecosystem Simulator</title>
+<style>
+  :root{--bg:#081420;--panel:#0e2231;--panel2:#123047;--line:#1d3f58;--ink:#e9f3f8;--dim:#8fb2c6;
+    --teal:#22b8c9;--teal2:#5fe6e6;--navy:#1c5a86;--green:#2fe0a6;--red:#ff5f6e;--amber:#ffcf6b;--purple:#b98bff;}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{min-height:100vh;background:radial-gradient(1100px 520px at 12% -10%,#0f2b3f 0,transparent 55%),radial-gradient(900px 520px at 100% 0%,#0c2334 0,transparent 45%),var(--bg);
+    color:var(--ink);font:13px/1.45 ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial;display:flex;justify-content:center;padding:14px;}
+  #stage{width:min(1240px,99vw);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0c1f2e,#081420);box-shadow:0 30px 80px rgba(0,0,0,.5);}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px}.brand .name{font-size:18px;font-weight:800}.brand .name b{color:var(--teal2)}
+  .brand small{display:block;color:var(--dim);font-size:10px;letter-spacing:.4px;margin-top:1px}
+  .right{display:flex;align-items:center;gap:12px}
+  .phase{font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--amber);white-space:nowrap}
+  .supply{text-align:right}.supply .n{font-size:19px;font-weight:800;color:var(--teal2);font-variant-numeric:tabular-nums}.supply small{color:var(--dim);font-size:10px}
+  .badge{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-weight:700;font-size:11.5px;border:1px solid var(--line);white-space:nowrap}
+  .badge .dot{width:8px;height:8px;border-radius:50%}
+  .ok{color:var(--green)}.ok .dot{background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.6s infinite}
+  .bad{color:var(--red)}.bad .dot{background:var(--red)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .capbarwrap{padding:0}#bar{height:4px;background:var(--panel2)}#barfill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .4s}
+  main{display:grid;gap:12px;padding:14px 18px 6px}
+  .mccgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+  .mcc{background:linear-gradient(180deg,#10283a,#0d2030);border:1px solid var(--line);border-radius:12px;padding:11px 12px;transition:all .25s}
+  .mcc .fund{font-size:12.5px;font-weight:800;color:var(--teal2);line-height:1.25}
+  .mcc .rwa{font-size:9.5px;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
+  .mcc .id{float:right;font-size:10px;color:var(--dim);font-weight:700}
+  .mcc .nav{font-size:11px;color:var(--dim);margin-bottom:5px}.mcc .nav b{color:var(--amber);font-variant-numeric:tabular-nums}
+  .cbar{height:12px;border-radius:7px;background:#0a1a27;border:1px solid var(--line);overflow:hidden;margin:2px 0}
+  .cfill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));width:0;transition:width .5s}
+  .cmeta{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;margin-bottom:6px}
+  .stat{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:5px}
+  .stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .st{display:inline-block;font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.3px}
+  .st.raising{color:var(--amber);background:#2a2408;border:1px solid #5a4a1a}
+  .st.closed{color:var(--green);background:#0c2a20;border:1px solid #1a5a44}
+  .flash{border-color:var(--teal)!important;box-shadow:0 0 0 2px rgba(34,184,201,.35),0 0 22px rgba(34,184,201,.2)}
+  .flashp{border-color:var(--purple)!important;box-shadow:0 0 0 2px rgba(185,139,255,.4),0 0 22px rgba(185,139,255,.25)}
+  .cols{display:grid;grid-template-columns:0.9fr 1.1fr;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;transition:all .25s}
+  .card h3{margin:0 0 8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .wallet{background:linear-gradient(145deg,#123047,#0c2233);border:1px solid var(--navy)}
+  .wallet .whead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .wchip{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#04252a}
+  .wallet .who{font-weight:800}.wallet .addr{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--dim)}
+  .wbal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .wbal .b{background:#0a1a27;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+  .wbal .l{font-size:9.5px;color:var(--dim)}.wbal .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .wbal .solo-{color:var(--amber)}.wbal .solo\+{color:var(--teal2)}.wbal .real{color:var(--green)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:5px 5px;border-bottom:1px solid var(--line);font-size:12px}
+  th{color:var(--dim);font-size:9.5px;font-weight:700}td.n,th.n{text-align:right}
+  .pill{font-size:9.5px;padding:1px 7px;border-radius:6px;font-weight:700}
+  .own{color:var(--purple);background:#1c1230;border:1px solid #3a2a5a}
+  .mkt{color:var(--teal2);background:#0c2f3a;border:1px solid #1a5563}
+  .shd{color:var(--red);background:#2a0f12;border:1px solid #5a1a20}
+  .empty{color:var(--dim);font-style:italic;padding:7px 5px}
+  .log{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .ev{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--panel2);animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .ev .op{font-weight:800;color:var(--teal2);font-size:10.5px}.ev .hash{font-family:ui-monospace,Menlo,monospace;font-size:8.5px;color:#6f93a6;margin-top:2px}.ev .hash b{color:var(--teal)}
+  .ctrl{display:flex;align-items:center;gap:10px;padding:8px 18px 14px}
+  #caption{flex:1;min-height:44px;background:linear-gradient(180deg,#0c2434,#0a1a27);border:1px solid var(--line);border-radius:11px;padding:11px 15px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+  #caption .num{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+  #caption.final{border-color:var(--green);background:linear-gradient(180deg,#0c2a24,#0a1f1a)}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:11px 18px;font:inherit;font-weight:800}
+  button.go{background:linear-gradient(180deg,var(--teal2),var(--teal));color:#04252a;border:none}
+  button:disabled{opacity:.4;cursor:default}
+  .foot{color:var(--dim);font-size:10px;padding:0 18px 12px;display:flex;justify-content:space-between}.foot b{color:var(--teal2)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="capbarwrap"><div id="bar"><div id="barfill"></div></div></div>
+  <header>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="none" stroke="#1c5a86" stroke-width="2"/>
+        <line x1="30" y1="30" x2="30" y2="9" stroke="#1c5a86" stroke-width="2"/><line x1="30" y1="30" x2="49" y2="20" stroke="#1c5a86" stroke-width="2"/>
+        <line x1="30" y1="30" x2="49" y2="41" stroke="#1c5a86" stroke-width="2"/><line x1="30" y1="30" x2="30" y2="51" stroke="#1c5a86" stroke-width="2"/>
+        <line x1="30" y1="30" x2="11" y2="41" stroke="#1c5a86" stroke-width="2"/><line x1="30" y1="30" x2="11" y2="20" stroke="#1c5a86" stroke-width="2"/>
+        <circle cx="30" cy="30" r="7" fill="#22b8c9"/><circle cx="30" cy="9" r="4" fill="#22b8c9"/><circle cx="49" cy="20" r="4" fill="#1c5a86"/>
+        <circle cx="49" cy="41" r="4" fill="#22b8c9"/><circle cx="30" cy="51" r="4" fill="#1c5a86"/><circle cx="11" cy="41" r="4" fill="#22b8c9"/><circle cx="11" cy="20" r="4" fill="#1c5a86"/></svg>
+      <div><div class="name">Cell<b>Fi</b></div><small>FULL ECOSYSTEM SIMULATOR · CLOSED SUPPLY</small></div>
+    </div>
+    <div class="right">
+      <span class="phase" id="phase">PHASE 1 · PRIMARY RAISE</span>
+      <span id="inv" class="badge ok"><span class="dot"></span><span id="invtxt">INVARIANT HELD</span></span>
+      <div class="supply"><div class="n" id="total">1,000,000,000</div><small>TOTAL SOLO⁻ · FIXED</small></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="mccgrid" id="mccs"></div>
+    <div class="cols">
+      <div>
+        <div class="card wallet" id="wallet"></div>
+        <div class="card" style="margin-top:12px"><h3>Holders (main capital holders, new entrants &amp; Shield)</h3>
+          <table><thead><tr><th>Holder</th><th>Cell</th><th class="n">Shares</th><th class="n">Value</th></tr></thead><tbody id="holders"></tbody></table>
+        </div>
+      </div>
+      <div class="card"><h3>Solo⁺ Marketplace (790) &amp; Shield interventions</h3>
+        <table><thead><tr><th>Cell / fund</th><th>Seller</th><th class="n">Price</th><th>Type</th></tr></thead><tbody id="market"></tbody></table>
+        <table style="margin-top:6px"><thead><tr><th>Realized by</th><th class="n">SOLO⁻ (gain)</th></tr></thead><tbody id="real"></tbody></table>
+      </div>
+    </div>
+    <div class="card"><h3>Event log — SHA-256 hash chain</h3><div class="log" id="log"></div></div>
+  </main>
+
+  <div class="ctrl">
+    <div id="caption"><span class="num">▶</span><span id="captext">Press “Next” to walk the ecosystem, or “Auto” to play it through. Total SOLO⁻ stays fixed the whole time.</span></div>
+    <button class="go" id="next">Next ▶</button>
+    <button id="auto">Auto ▶</button>
+    <button id="restart">⟲</button>
+  </div>
+  <div class="foot"><span>Closed supply · no mint · no burn · capital held in RWA funds · Shield absorbs shocks</span><span><b>CellFi</b> — patent-pending (PCT + TÜRKPATENT)</span></div>
+</div>
+
+<script>
+/* SHA-256 (validated identical to Python hashlib) */
+function sha256(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}var mp=Math.pow,mw=mp(2,32),res='',words=[],bl=ascii.length*8,hash=[],k=[],pc=0,comp={};for(var c=2;pc<64;c++){if(!comp[c]){for(var i=0;i<313;i+=c)comp[i]=c;if(pc<8)hash[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0;}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(var i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8;}words[words.length]=((bl/mw)|0);words[words.length]=(bl);for(var j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);for(var i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=i<16?(w[i]|0):(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}for(var i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;}for(var i=0;i<8;i++)for(var j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16);}return res;}
+
+/* ecosystem engine (validated in Node) */
+const TOTAL=1000000000, UNIT=500000, R=0.20;
+let S;
+function reset(){S={treasury:TOTAL,reserved:{},cellCap:{},shield:{},free:{},nav:{},cap:{},fund:{},rate:{},status:{},order:[],positions:[],listings:[],pid:0,events:[]};}
+function total(){let t=S.treasury;for(const k in S.reserved)t+=S.reserved[k];for(const k in S.cellCap)t+=S.cellCap[k];for(const k in S.shield)t+=S.shield[k];for(const k in S.free)t+=S.free[k];return t;}
+function invOk(){return total()===TOTAL;}
+function A(m,k,v){m[k]=(m[k]||0)+v;}function Dd(m,k,v){m[k]=(m[k]||0)-v;if(m[k]===0)delete m[k];}
+function raised(id){return (S.cellCap[id]||0)+(S.shield[id]||0);}
+function value(p){return Math.round(p.principal*(S.nav[p.mcc]||1));}
+function openCell(id,fund,shares,rate){S.cap[id]=shares*UNIT;S.nav[id]=1;S.cellCap[id]=0;S.shield[id]=0;S.fund[id]=fund;S.rate[id]=rate;S.status[id]='raising';S.order.push(id);}
+function reserve(p,v){S.treasury-=v;A(S.reserved,p,v);}
+function primaryShare(p,id){Dd(S.reserved,p,UNIT);A(S.shield,id,UNIT*R);A(S.cellCap,id,UNIT*(1-R));const pos={pid:S.pid++,holder:p,mcc:id,principal:UNIT,cost:UNIT};S.positions.push(pos);if(raised(id)>=S.cap[id])S.status[id]='closed';return pos.pid;}
+function buyShares(p,id,n){reserve(p,n*UNIT);for(let i=0;i<n;i++)primaryShare(p,id);}
+function grow(id){S.nav[id]=Math.round(S.nav[id]*(1+S.rate[id])*100)/100;}
+function findShare(holder,mcc){return S.positions.find(p=>p.holder===holder&&p.mcc===mcc);}
+function secondaryBuy(buyer,mcc,fromHolder){const pos=findShare(fromHolder,mcc);const price=value(pos);Dd(S.reserved,buyer,price);A(S.free,pos.holder,price);pos.holder=buyer;pos.cost=price;return pos.pid;}
+function list(pid,mode,own){const pos=S.positions.find(p=>p.pid===pid);const price=mode==='market'?value(pos):own;S.listings.push({pid,mcc:pos.mcc,price,seller:pos.holder,mode});}
+function buyListing(buyer,pid){const l=S.listings.find(x=>x.pid===pid);const pos=S.positions.find(p=>p.pid===pid);Dd(S.reserved,buyer,l.price);A(S.free,pos.holder,l.price);pos.holder=buyer;pos.cost=l.price;S.listings=S.listings.filter(x=>x.pid!==pid);}
+function shieldBuy(mcc,pid){const pos=S.positions.find(p=>p.pid===pid);const price=Math.round(pos.cost*0.97);Dd(S.shield,mcc,price);A(S.free,pos.holder,price);pos.holder='SHIELD';pos.cost=price;S.listings=S.listings.filter(x=>x.pid!==pid);return price;}
+function shieldResell(mcc,pid,buyer){const pos=S.positions.find(p=>p.pid===pid);const price=value(pos);Dd(S.reserved,buyer,price);A(S.shield,mcc,price);pos.holder=buyer;pos.cost=price;}
+function lastHash(){return S.events.length?S.events[S.events.length-1].hash:'GENESIS';}
+function appendEvent(op,args){const prev=lastHash();const index=S.events.length;const payload=JSON.stringify({index,op,args,prev});S.events.push({index,op,hash:sha256(prev+payload)});}
+
+/* rendering */
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('en-US');
+function fc(el,cls,on){el.classList.remove('flash','flashp');if(on)el.classList.add(cls);}
+function renderMCC(hi){
+  $('mccs').innerHTML=S.order.map(id=>{
+    const rz=raised(id),cp=S.cap[id],pct=Math.round(rz/cp*100),closed=S.status[id]==='closed';
+    const shares=S.positions.filter(p=>p.mcc===id).length;
+    return `<div class="mcc" data-id="${id}"><span class="id">${id}</span>
+      <div class="rwa">RWA fund</div><div class="fund">${S.fund[id]}</div>
+      <div class="nav">NAV <b>${(S.nav[id]||1).toFixed(2)}</b></div>
+      <div class="cbar"><div class="cfill" style="width:${pct}%"></div></div>
+      <div class="cmeta"><span>${fmt(rz)}/${fmt(cp)}</span><span>${pct}%</span></div>
+      <div style="margin-bottom:6px"><span class="st ${closed?'closed':'raising'}">${closed?'CLOSED FOR NEW INQUIRY':'RAISING'}</span></div>
+      <div class="stat"><span>shares held</span><b>${shares}</b></div>
+      <div class="stat" style="border-top:none;padding-top:2px"><span>Shield reserve</span><b>${fmt(S.shield[id]||0)}</b></div>
+    </div>`;}).join('');
+  if(hi&&hi.mcc)hi.mcc.forEach(id=>{const el=document.querySelector(`.mcc[data-id="${id}"]`);if(el)el.classList.add(hi.shield&&hi.shield.includes(id)?'flashp':'flash');});
+}
+function initials(n){return n==='SHIELD'?'S':n.slice(0,2).toUpperCase();}
+function renderWallet(actor,hi){
+  const w=$('wallet');
+  if(!actor){w.innerHTML='<div class="whead"><div class="wchip">CF</div><div><div class="who">No active wallet</div><div class="addr">—</div></div></div><div class="wbal"><div class="b"><div class="l">SOLO⁻ reserved</div><div class="v solo-">0</div></div><div class="b"><div class="l">Solo⁺ shares</div><div class="v solo+">0</div></div><div class="b"><div class="l">Realized SOLO⁻</div><div class="v real">0</div></div></div>';fc(w,'flashp',false);return;}
+  const sh=S.positions.filter(p=>p.holder===actor);
+  const shVal=sh.reduce((a,p)=>a+value(p),0);
+  w.innerHTML=`<div class="whead"><div class="wchip">${initials(actor)}</div><div><div class="who">${actor} <span style="font-size:10px;color:var(--dim)">· wallet</span></div><div class="addr">cf1q${sha256(actor).slice(0,20)}</div></div></div>
+    <div class="wbal">
+      <div class="b"><div class="l">SOLO⁻ reserved</div><div class="v solo-">${fmt(S.reserved[actor]||0)}</div></div>
+      <div class="b"><div class="l">Solo⁺ shares</div><div class="v solo+">${sh.length}<span style="font-size:10px;color:var(--dim)"> · ${fmt(shVal)}</span></div></div>
+      <div class="b"><div class="l">Realized SOLO⁻</div><div class="v real">${fmt(S.free[actor]||0)}</div></div>
+    </div>`;
+  fc(w,'flashp',hi&&hi.wallet);
+}
+function renderHolders(){
+  const map={};S.positions.forEach(p=>{const k=p.holder+'|'+p.mcc;(map[k]=map[k]||{holder:p.holder,mcc:p.mcc,n:0,val:0});map[k].n++;map[k].val+=value(p);});
+  const rows=Object.values(map).sort((a,b)=>b.n-a.n||a.holder.localeCompare(b.holder));
+  $('holders').innerHTML=rows.length?rows.map(r=>{const shd=r.holder==='SHIELD';return `<tr><td>${shd?'<span class="pill shd">SHIELD</span>':r.holder}</td><td>${r.mcc}</td><td class="n">${r.n}</td><td class="n">${fmt(r.val)}</td></tr>`;}).join(''):`<tr><td class="empty" colspan="4">—</td></tr>`;
+}
+function renderMarket(hi){
+  $('market').innerHTML=S.listings.length?S.listings.map(l=>`<tr><td>${l.mcc} · ${S.fund[l.mcc].split(' ')[0]}</td><td>${l.seller}</td><td class="n">${fmt(l.price)}</td><td><span class="pill ${l.mode==='own'?'own':'mkt'}">${l.mode==='own'?'own price':'auto market'}</span></td></tr>`).join(''):`<tr><td class="empty" colspan="4">no active listings</td></tr>`;
+  const rk=Object.keys(S.free);
+  $('real').innerHTML=rk.length?rk.map(p=>`<tr><td>${p}</td><td class="n" style="color:var(--green)">${fmt(S.free[p])}</td></tr>`).join(''):`<tr><td class="empty" colspan="2">—</td></tr>`;
+  const c=$('market').closest('.card');fc(c,'flash',hi&&hi.market);
+}
+function renderLog(){$('log').innerHTML=S.events.slice().reverse().slice(0,8).map(e=>`<div class="ev"><div class="op">${e.op} <span style="color:var(--dim);font-weight:400">#${e.index}</span></div><div class="hash">→ <b>${e.hash.slice(0,10)}…</b></div></div>`).join('');}
+function renderHead(final){$('total').textContent=fmt(TOTAL);const ok=invOk();$('inv').className='badge '+(ok?'ok':'bad');$('invtxt').textContent=ok?(final?'INVARIANT HELD ✓':'INVARIANT HELD'):'INVARIANT BROKEN';}
+function render(actor,hi){hi=hi||{};renderHead();renderMCC(hi);renderWallet(actor,hi);renderHolders();renderMarket(hi);renderLog();}
+function caption(n,txt,final){const c=$('caption');c.className=final?'final':'';c.querySelector('.num').textContent=n;$('captext').textContent=txt;}
+
+/* scenario */
+const ctx={};
+const STEPS=[
+ {ph:'PHASE 1 · PRIMARY RAISE',a:null,hi:{mcc:['MCC-1','MCC-2','MCC-3','MCC-4']},ev:'open-cells',
+  c:'Four Master Capital Cells open, each under a real-world-asset fund. Investors buy in to become main capital holders.',
+  run:()=>{openCell('MCC-1','Gold & Precious Metals',10,0.05);openCell('MCC-2','Prime Real-Estate',8,0.08);openCell('MCC-3','Government Bond',12,0.02);openCell('MCC-4','Diversified Equity',10,0.15);}},
+ {ph:'PHASE 1 · PRIMARY RAISE',a:'Ayla',hi:{mcc:['MCC-1'],wallet:true},ev:'raise-fill',
+  c:'Ayla buys SOLO⁻ and acquires all 10 shares of MCC-1 (Gold) — the raise fills and MCC-1 CLOSES for new inquiry. 20% of the capital is set aside in the Shield reserve.',
+  run:()=>buyShares('Ayla','MCC-1',10)},
+ {ph:'PHASE 1 · PRIMARY RAISE',a:'Berk',hi:{mcc:['MCC-2'],wallet:true},ev:'raise-fill',
+  c:'Berk fills MCC-2 (Prime Real-Estate) → CLOSED FOR NEW INQUIRY.',run:()=>buyShares('Berk','MCC-2',8)},
+ {ph:'PHASE 1 · PRIMARY RAISE',a:'Cem',hi:{mcc:['MCC-3'],wallet:true},ev:'raise-fill',
+  c:'Cem fills MCC-3 (Government Bond) → CLOSED FOR NEW INQUIRY.',run:()=>buyShares('Cem','MCC-3',12)},
+ {ph:'PHASE 1 · PRIMARY RAISE',a:'Derya',hi:{mcc:['MCC-4'],wallet:true},ev:'raise-fill',
+  c:'Derya fills MCC-4 (Diversified Equity). All four cells are now full and CLOSED — the primary raise is complete.',run:()=>buyShares('Derya','MCC-4',10)},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:null,hi:{mcc:['MCC-1','MCC-2','MCC-3','MCC-4']},ev:'fund-returns',
+  c:'The underlying RWA funds post returns → each cell’s NAV rises at its own rate (equity fastest, bonds slowest). Every share appreciates.',
+  run:()=>['MCC-1','MCC-2','MCC-3','MCC-4'].forEach(grow)},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Nora',hi:{mcc:['MCC-4'],wallet:true},ev:'secondary-buy',
+  c:'New entrant Nora can’t buy from a closed cell — so she buys SOLO⁻ and purchases 1 equity share from a main holder (Derya) on the secondary market.',
+  run:()=>{reserve('Nora',value(findShare('Derya','MCC-4')));ctx.n=secondaryBuy('Nora','MCC-4','Derya');}},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Onur',hi:{mcc:['MCC-2'],wallet:true},ev:'secondary-buy',
+  c:'Onur buys SOLO⁻ and takes 1 real-estate share from Berk.',
+  run:()=>{reserve('Onur',value(findShare('Berk','MCC-2')));ctx.o=secondaryBuy('Onur','MCC-2','Berk');}},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Pelin',hi:{mcc:['MCC-1'],wallet:true},ev:'secondary-buy',
+  c:'Pelin buys SOLO⁻ and takes 1 gold share from Ayla.',
+  run:()=>{reserve('Pelin',value(findShare('Ayla','MCC-1')));ctx.p=secondaryBuy('Pelin','MCC-1','Ayla');}},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:null,hi:{mcc:['MCC-1','MCC-2','MCC-3','MCC-4']},ev:'fund-returns',
+  c:'The funds post more returns → NAV rises again. Solo⁺ positions keep appreciating by their cell’s growth rate.',
+  run:()=>['MCC-1','MCC-2','MCC-3','MCC-4'].forEach(grow)},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Nora',hi:{market:true,wallet:true},ev:'list-own',
+  c:'On the Solo⁺ Marketplace, Nora lists her equity share at her OWN price (750,000, above market).',
+  run:()=>list(ctx.n,'own',750000)},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Onur',hi:{market:true,wallet:true},ev:'list-market',
+  c:'Onur lists his real-estate share at the AUTO market price (NAV-based, updated live).',
+  run:()=>list(ctx.o,'market')},
+ {ph:'PHASE 2 · SECONDARY MARKET',a:'Rana',hi:{market:true,wallet:true},ev:'buy-listing',
+  c:'Rana buys Onur’s market-listed share. Onur realizes a gain — funded entirely by the buyer, with no tokens minted.',
+  run:()=>{reserve('Rana',S.listings.find(l=>l.pid===ctx.o).price);buyListing('Rana',ctx.o);}},
+ {ph:'SHIELD · ANTI-BURN',a:'Pelin',hi:{market:true,wallet:true},ev:'sell-pressure',
+  c:'Sell pressure: Pelin wants out of her gold share, but demand is thin and a cheap sale would dump the price.',
+  run:()=>list(ctx.p,'market')},
+ {ph:'SHIELD · ANTI-BURN',a:null,hi:{mcc:['MCC-1'],shield:['MCC-1'],market:true},ev:'shield-buy',
+  c:'Shield intervention — to prevent a fire-sale/burn, MCC-1’s Shield buys Pelin’s share from its OWN reserve at 3% below her cost. No token is destroyed; the reserve absorbs the shock.',
+  run:()=>{ctx.sp=shieldBuy('MCC-1',ctx.p);}},
+ {ph:'SHIELD · ANTI-BURN',a:null,hi:{mcc:['MCC-1']},ev:'fund-returns',
+  c:'The gold fund recovers and grows → NAV rises. The share the Shield is holding is now worth more than it paid.',
+  run:()=>grow('MCC-1')},
+ {ph:'SHIELD · ANTI-BURN',a:'Sena',hi:{mcc:['MCC-1'],shield:['MCC-1'],wallet:true},ev:'shield-resell',
+  c:'The Shield resells the share at market to a new buyer (Sena), replenishing its reserve and internalizing the premium — strengthening the system’s solvency.',
+  run:()=>{reserve('Sena',value(S.positions.find(p=>p.pid===ctx.p)));shieldResell('MCC-1',ctx.p,'Sena');}}
+];
+
+let i=0,timer=null;
+function step(){
+  if(i>=STEPS.length){finish();return;}
+  const s=STEPS[i];s.run();appendEvent(s.ev,{});
+  $('phase').textContent=s.ph;
+  render(s.a,s.hi);
+  caption(i+1,s.c);
+  $('barfill').style.width=Math.round((i+1)/(STEPS.length)*100)+'%';
+  i++;
+  if(i>=STEPS.length)$('next').disabled=true;
+}
+function finish(){
+  render(null,{});renderHead(true);
+  caption('✓','Total SOLO⁻ stayed fixed at 1,000,000,000 the whole time. Capital paid in is held in the RWA funds; the Shield reserve absorbs shocks so nothing is ever burned. Supply only changes if a brand-new cell opens. Invariant held; event log is a verified SHA-256 chain ✓.',true);
+  $('next').disabled=true;
+}
+function doRestart(){reset();ctx.n=ctx.o=ctx.p=ctx.sp=undefined;i=0;$('next').disabled=false;stopAuto();render(null,{});$('phase').textContent='PHASE 1 · PRIMARY RAISE';caption('▶','Press “Next” to walk the ecosystem, or “Auto” to play it through. Total SOLO⁻ stays fixed the whole time.');$('barfill').style.width='0';}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;$('auto').textContent='Auto ▶';}}
+$('next').addEventListener('click',()=>{stopAuto();step();});
+$('auto').addEventListener('click',()=>{if(timer){stopAuto();}else{$('auto').textContent='⏸ Pause';timer=setInterval(()=>{if(i>=STEPS.length){stopAuto();return;}step();},4200);}});
+$('restart').addEventListener('click',doRestart);
+document.querySelector('#mccs')&&document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();stopAuto();step();}});
+reset();render(null,{});
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIHENK · Kapalı Arz Motoru</title>
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#151922; --panel2:#1b202b; --line:#2a3140;
+    --ink:#e7ebf2; --dim:#8b93a3; --gold:#d4af37; --gold2:#f0d67a;
+    --green:#37d49a; --red:#ff5c6c; --blue:#5aa9ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(circle at 20% -10%, #171c26 0, transparent 45%),
+      radial-gradient(circle at 100% 0%, #14181f 0, transparent 40%),
+      var(--bg);
+    color:var(--ink);font:14px/1.5 ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  }
+  a{color:var(--gold)}
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 22px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#12161e, #0d0f14);position:sticky;top:0;z-index:5}
+  .brand{display:flex;align-items:center;gap:12px}
+  .hex{width:26px;height:30px;background:var(--gold);
+    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);opacity:.9}
+  .brand h1{font-size:16px;margin:0;letter-spacing:.5px}
+  .brand small{color:var(--dim);display:block;font-size:11px;letter-spacing:.3px}
+  .supply{text-align:right}
+  .supply .n{font-size:20px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+  .supply small{color:var(--dim)}
+  .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
+    font-weight:600;font-size:12px;border:1px solid var(--line)}
+  .badge .dot{width:9px;height:9px;border-radius:50%}
+  .ok{color:var(--green)} .ok .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .bad{color:var(--red)} .bad .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+  main{max-width:1180px;margin:0 auto;padding:22px;display:grid;gap:18px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .two{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  @media(max-width:900px){.grid4{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 12px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+  .pool .lbl{color:var(--dim);font-size:12px}
+  .pool .ref{color:var(--gold);font-size:11px;font-weight:600}
+  .pool .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+  th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.4px}
+  td.n,th.n{text-align:right}
+  .pill{font-size:11px;color:var(--blue);background:#12233a;border:1px solid #1d3a5c;
+    padding:1px 7px;border-radius:6px}
+  .empty{color:var(--dim);font-style:italic;padding:10px 6px}
+  form.act{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+  @media(max-width:700px){form.act{grid-template-columns:1fr 1fr}}
+  .f label{display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
+  select,input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:9px 10px;font:inherit}
+  input::placeholder{color:#5b6272}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:9px;padding:9px 14px;font:inherit;font-weight:600}
+  button.go{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241d00;border:none}
+  button.ghost{background:transparent}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .msg{min-height:18px;font-size:12px;margin-top:8px}
+  .msg.err{color:var(--red)} .msg.good{color:var(--green)}
+  .log{max-height:340px;overflow:auto}
+  .ev{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:var(--panel2)}
+  .ev .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .ev .op{font-weight:700;color:var(--gold2)}
+  .ev .ix{color:var(--dim);font-size:11px}
+  .ev .args{color:var(--dim);font-size:12px;margin-top:3px}
+  .ev .hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#6d7686;margin-top:4px;
+    word-break:break-all}
+  .hint{color:var(--dim);font-size:12px}
+  .note{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="hex"></div>
+    <div>
+      <h1>MIHENK · Kapalı Arz Motoru</h1>
+      <small>DDCCOS — çalışan referans uygulaması · Closed Supply Allocation Engine (1000)</small>
+    </div>
+  </div>
+  <div class="row">
+    <span id="inv" class="badge ok"><span class="dot"></span><span>INVARIANT KORUNUYOR</span></span>
+    <div class="supply">
+      <div class="n" id="total">—</div>
+      <small>toplam SOLO · sabit</small>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid4" id="pools"></div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Rezervasyonlar (SOLO- · 1070) &nbsp;/&nbsp; Hücre Tahsisleri (700)</h3>
+      <div class="row" style="gap:26px;align-items:flex-start">
+        <div style="flex:1;min-width:220px">
+          <table><thead><tr><th>Katılımcı</th><th class="n">SOLO-</th></tr></thead>
+            <tbody id="reserved"></tbody></table>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <table><thead><tr><th>Hücre (MCC)</th><th class="n">Tahsis</th><th class="n">Solo+</th></tr></thead>
+            <tbody id="allocated"></tbody></table>
+        </div>
+      </div>
+      <div class="note">Solo+ (yerel katılım hakkı) tahsisten <b>türetilmiş ayrı defter</b>tir —
+        toplam arzın parçası değildir (Invariant 2). Sayısı ne olursa olsun toplam SOLO değişmez.</div>
+    </div>
+
+    <div class="card">
+      <h3>İşlem</h3>
+      <form class="act" id="form">
+        <div class="f" style="grid-column:span 2">
+          <label>Geçiş</label>
+          <select id="op">
+            <option value="reserve">reserve · Treasury → SOLO-</option>
+            <option value="allocate-reserved">allocate-reserved · SOLO- → hücre (+Solo+)</option>
+            <option value="buyback">buyback · hücre → Recovered (çıkış)</option>
+            <option value="allocate-recovered">allocate-recovered · Recovered → hücre</option>
+            <option value="cancel-reservation">cancel-reservation · SOLO- → Treasury</option>
+            <option value="fund-reserve">fund-reserve · Treasury → Reserve</option>
+          </select>
+        </div>
+        <div class="f" id="wrapP"><label>Katılımcı</label><input id="participant" placeholder="alice"></div>
+        <div class="f" id="wrapC"><label>Hücre</label><input id="cell" placeholder="MCC-1"></div>
+        <div class="f"><label>Miktar (SOLO)</label><input id="amount" placeholder="1000000" inputmode="numeric"></div>
+        <div class="f"><button class="go" type="submit">Uygula</button></div>
+      </form>
+      <div class="msg" id="msg"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="ghost" id="seed">Demo senaryosu yükle</button>
+        <button class="ghost" id="reset">Sıfırla (genesis)</button>
+        <span class="hint">Her işlem, uygulandıktan sonra invariant'ı zorlar; bozulursa kaydedilmez.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">Olay Kaydı (Event Registry 1210 · SHA-256 zinciri · İstem 83)</h3>
+      <div class="row">
+        <span id="chain" class="badge ok"><span class="dot"></span><span>ZİNCİR SAĞLAM</span></span>
+        <button class="ghost" id="verify">Zinciri doğrula</button>
+      </div>
+    </div>
+    <div class="log" id="log" style="margin-top:12px"></div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n).toLocaleString('tr-TR');
+
+const POOLS = [
+  ['treasury','Treasury','1020','serbest / global arz'],
+  ['reserve','Reserve','1010','sistem rezervi'],
+  ['recovered','Recovered','1030','çıkışta geri dönen'],
+  ['marketAcq','Market Acq.','1040','piyasadan geri alım'],
+];
+
+function renderPools(p){
+  $('#pools').innerHTML = POOLS.map(([k,name,ref,desc])=>`
+    <div class="card pool">
+      <div class="row" style="justify-content:space-between">
+        <span class="lbl">${name}</span><span class="ref">${ref}</span>
+      </div>
+      <div class="val">${fmt(p[k]||0)}</div>
+      <div class="lbl" style="margin-top:2px">${desc}</div>
+    </div>`).join('');
+}
+
+function renderMap(id, m, extra){
+  const keys = Object.keys(m||{}).sort();
+  const body = $(id);
+  if(!keys.length){ body.innerHTML = `<tr><td class="empty" colspan="3">—</td></tr>`; return; }
+  body.innerHTML = keys.map(k=>{
+    if(extra){
+      return `<tr><td>${k}</td><td class="n">${fmt(m[k])}</td><td class="n"><span class="pill">${fmt(extra[k]||0)}</span></td></tr>`;
+    }
+    return `<tr><td>${k}</td><td class="n">${fmt(m[k])}</td></tr>`;
+  }).join('');
+}
+
+function renderState(s){
+  $('#total').textContent = fmt(s.totalSupply);
+  const inv = $('#inv');
+  inv.className = 'badge ' + (s.invariantOk ? 'ok':'bad');
+  inv.querySelector('span:last-child').textContent =
+    s.invariantOk ? 'INVARIANT KORUNUYOR' : 'INVARIANT BOZULDU';
+  const ch = $('#chain');
+  ch.className = 'badge ' + (s.chainOk ? 'ok':'bad');
+  ch.querySelector('span:last-child').textContent = s.chainOk ? 'ZİNCİR SAĞLAM' : 'ZİNCİR KIRIK';
+  renderPools(s.pools);
+  renderMap('#reserved', s.reserved, null);
+  renderMap('#allocated', s.allocated, s.localRights);
+}
+
+function renderEvents(evs){
+  const log = $('#log');
+  if(!evs.length){ log.innerHTML = `<div class="hint">Henüz olay yok — bir işlem uygulayın.</div>`; return; }
+  log.innerHTML = evs.slice().reverse().map(e=>{
+    const a = Object.entries(e.args||{}).map(([k,v])=>`${k}=${typeof v==='number'?fmt(v):v}`).join(' · ');
+    return `<div class="ev">
+      <div class="top"><span class="op">${e.op}</span><span class="ix">#${e.index} · ${new Date(e.time).toLocaleTimeString('tr-TR')}</span></div>
+      <div class="args">${a}</div>
+      <div class="hash">hash ${e.hash}</div>
+    </div>`;
+  }).join('');
+}
+
+async function refresh(){
+  const s = await (await fetch('/api/state')).json();
+  renderState(s);
+  const evs = await (await fetch('/api/events')).json();
+  renderEvents(evs);
+}
+
+function syncFields(){
+  const op = $('#op').value;
+  const needsP = op==='reserve'||op==='allocate-reserved'||op==='cancel-reservation';
+  const needsC = op==='allocate-reserved'||op==='allocate-recovered'||op==='buyback';
+  $('#wrapP').style.visibility = needsP ? 'visible':'hidden';
+  $('#wrapC').style.visibility = needsC ? 'visible':'hidden';
+}
+$('#op').addEventListener('change', syncFields);
+
+$('#form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const op = $('#op').value;
+  const body = { amount: $('#amount').value.trim(),
+    participant: $('#participant').value.trim(), cell: $('#cell').value.trim() };
+  const msg = $('#msg');
+  const res = await fetch('/api/'+op, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data = await res.json();
+  if(!res.ok){ msg.className='msg err'; msg.textContent='✗ '+(data.error||'hata'); return; }
+  msg.className='msg good'; msg.textContent='✓ '+op+' uygulandı · olay #'+data.event.index;
+  renderState(data.state); renderEvents(await (await fetch('/api/events')).json());
+});
+
+$('#reset').addEventListener('click', async ()=>{ await fetch('/api/reset'); $('#msg').textContent=''; refresh(); });
+$('#verify').addEventListener('click', async ()=>{
+  const r = await (await fetch('/api/verify')).json();
+  const ch = $('#chain'); ch.className='badge '+(r.chainOk?'ok':'bad');
+  ch.querySelector('span:last-child').textContent = r.chainOk ? 'ZİNCİR SAĞLAM' : 'ZİNCİR KIRIK';
+});
+
+// scripted demo: a full closed-supply cycle
+$('#seed').addEventListener('click', async ()=>{
+  await fetch('/api/reset');
+  const steps = [
+    ['fund-reserve', {amount:'50000000'}],
+    ['reserve', {participant:'alice', amount:'3000000'}],
+    ['reserve', {participant:'bora', amount:'2000000'}],
+    ['allocate-reserved', {participant:'alice', cell:'MCC-1', amount:'3000000'}],
+    ['allocate-reserved', {participant:'bora', cell:'MCC-2', amount:'1200000'}],
+    ['cancel-reservation', {participant:'bora', amount:'800000'}],
+    ['buyback', {cell:'MCC-1', amount:'1000000'}],
+    ['allocate-recovered', {cell:'MCC-2', amount:'1000000'}],
+  ];
+  for(const [op,b] of steps){
+    await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  }
+  $('#msg').className='msg good'; $('#msg').textContent='✓ demo senaryosu uygulandı — toplam arz sabit kaldı';
+  refresh();
+});
+
+syncFields();
+refresh();
+</script>
+</body>
+</html>
